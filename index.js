@@ -1,81 +1,40 @@
-/* 收藏我们的一切 — TauriTavern 2.5.1 / Android touch optimized */
+/* 收藏我们的一切 · TauriTavern 2.5.1 · v2.0.0 */
 (() => {
-  'use strict';
-  const PREFIX = 'tt_favorite_everything_v1:';
-  const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const scope = () => {
-    const char = ($('#character_name')?.textContent || $('#selected_character_name')?.textContent || 'unknown').trim();
-    const chat = ($('#chat_name')?.textContent || $('#current_chat_name')?.textContent || document.title || 'default').trim();
-    return PREFIX + encodeURIComponent(char + '::' + chat);
-  };
-  const load = () => { try { return JSON.parse(localStorage.getItem(scope()) || '{}'); } catch { return {}; } };
-  const save = data => { try { localStorage.setItem(scope(), JSON.stringify(data)); } catch (e) { console.error('[收藏我们的一切] 保存失败', e); alert('收藏保存失败：浏览器存储空间不可用。'); } };
-  const messageText = el => ($('.mes_text', el)?.innerText || '').trim();
-  const refreshButton = (btn, saved) => {
-    btn.classList.toggle('is-favorite', !!saved);
-    btn.textContent = saved ? '★' : '☆';
-    btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
-    btn.title = saved ? '已收藏；点击取消收藏，长按编辑备注' : '点击收藏此楼层';
-  };
-  const ensureButton = el => {
-    if (!el.matches('.mes') || $('.tt-fav-btn', el)) return;
-    const id = el.getAttribute('mesid');
-    if (id == null) return;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'mes_button tt-fav-btn';
-    btn.setAttribute('aria-label', '收藏楼层');
-    btn.setAttribute('aria-pressed', 'false');
-    btn.textContent = '☆';
-    refreshButton(btn, load()[id]);
-
-    let holdTimer = null;
-    let longPressed = false;
-    let suppressClickUntil = 0;
-    const stopHold = () => { if (holdTimer) clearTimeout(holdTimer); holdTimer = null; };
-    const editNote = () => {
-      const all = load();
-      const item = all[id];
-      if (!item) { alert('请先收藏这一楼层，再长按星星编辑备注。'); return; }
-      const note = prompt('编辑这条收藏的备注：', item.note || '');
-      if (note !== null) { item.note = note; all[id] = item; save(all); }
-    };
-    btn.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      longPressed = false;
-      stopHold();
-      holdTimer = setTimeout(() => {
-        longPressed = true;
-        suppressClickUntil = Date.now() + 900;
-        editNote();
-      }, 650);
-    });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => btn.addEventListener(type, stopHold));
-    btn.addEventListener('contextmenu', e => { e.preventDefault(); });
-    btn.addEventListener('click', e => {
-      e.preventDefault(); e.stopPropagation();
-      if (longPressed || Date.now() < suppressClickUntil) { longPressed = false; return; }
-      const all = load();
-      if (all[id]) delete all[id];
-      else all[id] = { text: messageText(el), note: '', time: Date.now() };
-      save(all);
-      refreshButton(btn, all[id]);
-    });
-    const anchor = $('.mes_buttons', el) || $('.mes_header', el) || el;
-    anchor.appendChild(btn);
-  };
-  const scan = root => {
-    if (root?.matches?.('.mes')) ensureButton(root);
-    if (root?.querySelectorAll) $$('.mes', root).forEach(ensureButton);
-  };
-  const init = () => {
-    scan(document);
-    const chat = $('#chat') || document.body;
-    new MutationObserver(records => records.forEach(r => r.addedNodes.forEach(n => { if (n.nodeType === 1) scan(n); })))
-      .observe(chat, { childList: true, subtree: true });
-    console.info('[收藏我们的一切] 已加载（触屏适配）');
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-  else init();
+'use strict';
+const KEY='favoritesOurEverything';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+let ctx, state, observer, longTimer, suppressClick=false;
+const defaults=()=>({version:2,items:{},tags:['名场面','高甜','意难平','剧情伏笔'],folders:['未分类','名场面','温馨日常'],settings:{enabled:true,avatarButton:true,editButton:true,longPress:true,theme:'system',fontSize:18,lineHeight:1.9}});
+function initState(){ctx=window.SillyTavern?.getContext?.();if(!ctx?.extensionSettings)throw Error('TT 扩展设置接口不可用');if(!ctx.extensionSettings[KEY])ctx.extensionSettings[KEY]=defaults();state=ctx.extensionSettings[KEY];for(const [k,v] of Object.entries(defaults()))if(state[k]===undefined)state[k]=v;if(!state.items)state.items={};if(!Array.isArray(state.tags))state.tags=[];if(!Array.isArray(state.folders))state.folders=['未分类'];ctx.saveSettingsDebounced?.();}
+const save=()=>ctx?.saveSettingsDebounced?.();
+function charName(el){return el.getAttribute('ch_name')||$('.name_text',el)?.textContent?.trim()||ctx?.name2||'未知角色';}
+function charKey(el){return el.getAttribute('ch_name')||ctx?.characterId||ctx?.groupId||'unknown';}
+function itemKey(el){return `${charKey(el)}::${ctx?.chatId||'chat'}::${el.getAttribute('mesid')}`;}
+function plainText(el){const c=$('.mes_text',el)?.cloneNode(true);if(!c)return '';c.querySelectorAll('.mes_reasoning_details,.mes_reasoning,.reasoning,.thinking,.cot,.mes_hidden,script,style').forEach(x=>x.remove());return (c.innerText||c.textContent||'').trim();}
+function makeSnapshot(el){return {id:itemKey(el),character:charName(el),characterKey:charKey(el),chatId:ctx?.chatId||'',mesid:el.getAttribute('mesid'),text:plainText(el),note:'',tags:[],folder:'未分类',savedAt:Date.now(),role:el.getAttribute('is_user')==='true'?'user':'assistant'};}
+function syncButton(b,on){b.classList.toggle('foe-saved',!!on);b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',on?'true':'false');b.title=on?'已收藏 · 点击取消 · 长按编辑':'收藏此楼层 · 长按设置备注和标签';}
+function editItem(key){const item=state.items[key];if(!item)return;openEditor(item);}
+function toggle(el){const key=itemKey(el);if(state.items[key])delete state.items[key];else state.items[key]=makeSnapshot(el);save();$$(`.foe-star[data-key="${CSS.escape(key)}"]`).forEach(b=>syncButton(b,!!state.items[key]));}
+function addStar(el,where){if(!el||$('.foe-star-'+where,el))return;const key=itemKey(el);const b=document.createElement('button');b.type='button';b.className=`foe-star foe-star-${where}`;b.dataset.key=key;b.setAttribute('aria-label','收藏楼层');syncButton(b,!!state.items[key]);
+ b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;suppressClick=false;if(state.settings.longPress){clearTimeout(longTimer);longTimer=setTimeout(()=>{suppressClick=true;editItem(key);},550);}});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>clearTimeout(longTimer)));
+ b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(suppressClick){suppressClick=false;return;}toggle(el);});
+ if(where==='name'){const n=$('.name_text',el);if(n)n.insertAdjacentElement('afterend',b);else el.prepend(b);}else{const pencil=$('.mes_edit',el);if(pencil)pencil.insertAdjacentElement('beforebegin',b);else $('.mes_buttons',el)?.append(b);}}
+function scan(root=document){if(!state?.settings?.enabled)return;const rows=[];if(root.matches?.('.mes'))rows.push(root);rows.push(...(root.querySelectorAll?.('.mes')||[]));for(const el of rows){if(state.settings.avatarButton)addStar(el,'name');if(state.settings.editButton)addStar(el,'edit');}}
+function ensureLauncher(){if($('#foe-launcher'))return;const b=document.createElement('button');b.id='foe-launcher';b.className='foe-launcher';b.textContent='★';b.title='收藏我们的一切';b.addEventListener('click',openLibrary);const host=$('#extensions_settings')||$('#extensions_settings2')||document.body;host.append(b);}
+function addSettingsEntry(){if($('#foe-settings-entry'))return;const b=document.createElement('div');b.id='foe-settings-entry';b.className='menu_button';b.innerHTML='<span>★ 收藏我们的一切</span>';b.addEventListener('click',openLibrary);const host=$('#extensions_settings')||$('#extensions_settings2');host?.append(b);}
+function modal(){let root=$('#foe-modal');if(root)return root;root=document.createElement('div');root.id='foe-modal';root.className='foe-modal';root.innerHTML='<div class="foe-shell"><header><b>★ 收藏我们的一切</b><button data-act="close">✕</button></header><nav><button data-tab="library" class="active">收藏</button><button data-tab="tags">标签</button><button data-tab="folders">收藏夹</button><button data-tab="appearance">外观</button><button data-tab="data">数据</button></nav><main id="foe-content"></main></div>';root.addEventListener('click',e=>{if(e.target===root||e.target.closest('[data-act="close"]'))root.remove();});root.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));renderTab(b.dataset.tab);}));document.body.append(root);return root;}
+function openLibrary(){modal();renderTab('library');}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderTab(tab){const host=$('#foe-content');if(!host)return;host.dataset.tab=tab;const items=Object.values(state.items);if(tab==='library'){const chars=[...new Set(items.map(x=>x.character))].sort();host.innerHTML=`<div class="foe-toolbar"><input id="foe-search" placeholder="搜索正文、备注或标签"><select id="foe-char"><option value="">全部角色</option>${chars.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div><div id="foe-list"></div>`;const draw=()=>{const q=$('#foe-search').value.toLowerCase(),ch=$('#foe-char').value;const filtered=items.filter(x=>(!ch||x.character===ch)&&[x.text,x.note,...x.tags].join(' ').toLowerCase().includes(q));const groups={};filtered.forEach(x=>(groups[x.character]??=[]).push(x));$('#foe-list').innerHTML=Object.entries(groups).map(([name,arr])=>`<section class="foe-group"><h3>${esc(name)} <small>${arr.length} 条</small></h3>${arr.sort((a,b)=>b.savedAt-a.savedAt).map(x=>`<article class="foe-card"><div class="foe-card-top"><b>${esc(x.folder||'未分类')}</b><span>${new Date(x.savedAt).toLocaleDateString()}</span></div><p>${esc(x.text.slice(0,260))}${x.text.length>260?'…':''}</p><div class="foe-tags">${x.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</div><div class="foe-actions"><button data-open="${esc(x.id)}">阅读</button><button data-edit="${esc(x.id)}">编辑</button><button data-del="${esc(x.id)}">取消收藏</button></div></article>`).join('')}</section>`).join('')||'<p class="foe-empty">还没有收藏。去聊天楼层旁点亮星星吧。</p>';$('#foe-list').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>readItem(b.dataset.open));$('#foe-list').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editItem(b.dataset.edit));$('#foe-list').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{delete state.items[b.dataset.del];save();renderTab('library');scan();});};$('#foe-search').oninput=draw;$('#foe-char').onchange=draw;draw();}
+if(tab==='tags'||tab==='folders'){const isTag=tab==='tags',arr=isTag?state.tags:state.folders,label=isTag?'标签':'收藏夹';host.innerHTML=`<h3>${label}管理</h3><p>新增、重命名或删除${label}。删除名称不会删除收藏内容。</p><div class="foe-manage">${arr.map((v,i)=>`<div><span>${esc(v)}</span><button data-ren="${i}">重命名</button><button data-rm="${i}">删除</button></div>`).join('')}</div><button id="foe-add">＋新增${label}</button>`;$('#foe-add').onclick=()=>{const v=prompt(`输入${label}名称`);if(v?.trim()&&!arr.includes(v.trim())){arr.push(v.trim());save();renderTab(tab);}};host.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ren,v=prompt('新名称',arr[i]);if(v?.trim()){const old=arr[i];arr[i]=v.trim();if(isTag)Object.values(state.items).forEach(x=>x.tags=x.tags.map(t=>t===old?v.trim():t));else Object.values(state.items).forEach(x=>{if(x.folder===old)x.folder=v.trim();});save();renderTab(tab);}});host.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const old=arr[+b.dataset.rm];arr.splice(+b.dataset.rm,1);if(!isTag)Object.values(state.items).forEach(x=>{if(x.folder===old)x.folder='未分类';});save();renderTab(tab);});}
+if(tab==='appearance'){host.innerHTML=`<h3>外观美化</h3><label>主题 <select id="foe-theme"><option value="system">跟随酒馆主题</option><option value="light">纯白简约</option><option value="dark">纯黑夜间</option><option value="pink">温柔粉色</option></select></label><label>字体大小 <input id="foe-font" type="range" min="14" max="26" value="${state.settings.fontSize||18}"></label><label>行间距 <input id="foe-line" type="range" min="14" max="26" value="${Math.round((state.settings.lineHeight||1.9)*10)}"></label><hr><label><input type="checkbox" id="foe-enabled" ${state.settings.enabled?'checked':''}> 启用楼层星星</label><label><input type="checkbox" id="foe-avatar" ${state.settings.avatarButton?'checked':''}> 角色名字旁显示星星</label><label><input type="checkbox" id="foe-edit" ${state.settings.editButton?'checked':''}> 小铅笔旁显示星星</label><label><input type="checkbox" id="foe-hold" ${state.settings.longPress?'checked':''}> 长按编辑备注和标签</label><button id="foe-apply">保存设置</button>`;$('#foe-theme').value=state.settings.theme||'system';$('#foe-apply').onclick=()=>{Object.assign(state.settings,{theme:$('#foe-theme').value,fontSize:+$('#foe-font').value,lineHeight:+$('#foe-line').value/10,enabled:$('#foe-enabled').checked,avatarButton:$('#foe-avatar').checked,editButton:$('#foe-edit').checked,longPress:$('#foe-hold').checked});save();applyTheme();$$('.foe-star').forEach(x=>x.remove());scan();renderTab('appearance');};}
+if(tab==='data'){host.innerHTML=`<h3>数据管理</h3><p>建议定期导出 JSON 备份。导入会合并收藏，遇到相同 ID 时保留现有记录。</p><div class="foe-data"><button id="foe-json">导出完整 JSON</button><button id="foe-html">导出 HTML 阅读版</button><button id="foe-txt">导出 TXT 阅读版</button><label class="foe-file">导入 JSON<input id="foe-import" type="file" accept="application/json,.json"></label></div><p>当前收藏：${items.length} 条</p>`;$('#foe-json').onclick=()=>download(JSON.stringify(state,null,2),'收藏我们的一切-备份.json','application/json');$('#foe-html').onclick=()=>{const body=items.map(x=>`<h2>${esc(x.character)} · ${esc(x.folder)}</h2><p>${esc(x.text).replace(/\n/g,'<br>')}</p><small>${esc(x.note)}　${x.tags.map(esc).join(' / ')}</small><hr>`).join('');download(`<!doctype html><meta charset="utf-8"><title>收藏我们的一切</title><style>body{max-width:760px;margin:3em auto;padding:0 1em;font:18px/1.9 serif}h2{font-size:1.2em}</style><h1>收藏我们的一切</h1>${body}`,'收藏我们的一切-阅读版.html','text/html');};$('#foe-txt').onclick=()=>download(items.map(x=>`《${x.character}》\n${x.folder}\n\n${x.text}\n\n备注：${x.note}\n标签：${x.tags.join('、')}\n\n————————\n`).join('\n'),'收藏我们的一切-阅读版.txt','text/plain');$('#foe-import').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const incoming=data.items||data; if(!incoming||typeof incoming!=='object')throw Error('文件结构不正确');let n=0;for(const [k,v] of Object.entries(incoming)){if(v&&typeof v==='object'&&!state.items[k]){state.items[k]=v;n++;}}if(Array.isArray(data.tags))state.tags=[...new Set([...state.tags,...data.tags])];if(Array.isArray(data.folders))state.folders=[...new Set([...state.folders,...data.folders])];save();alert(`导入完成，新增 ${n} 条收藏。`);renderTab('data');}catch(err){alert('导入失败：'+err.message);}};}}
+function download(content,name,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:`${type};charset=utf-8`}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function openEditor(item){const box=document.createElement('div');box.className='foe-edit-overlay';box.innerHTML=`<div class="foe-edit-box"><h3>编辑收藏</h3><label>收藏备注<textarea id="foe-note" rows="3">${esc(item.note)}</textarea></label><label>收藏夹<select id="foe-folder">${[...new Set(['未分类',...state.folders])].map(x=>`<option>${esc(x)}</option>`).join('')}</select></label><label>标签（可多选）<div id="foe-tagchecks">${state.tags.map(t=>`<label><input type="checkbox" value="${esc(t)}" ${item.tags.includes(t)?'checked':''}> ${esc(t)}</label>`).join('')}</div></label><div class="foe-inline"><input id="foe-newtag" placeholder="临时新增标签"><button id="foe-addtag">添加</button></div><footer><button id="foe-cancel">取消</button><button id="foe-save">保存</button></footer></div>`;document.body.append(box);$('#foe-folder',box).value=item.folder||'未分类';$('#foe-addtag',box).onclick=()=>{const t=$('#foe-newtag',box).value.trim();if(t&&!state.tags.includes(t)){state.tags.push(t);save();box.remove();openEditor(item);}};$('#foe-cancel',box).onclick=()=>box.remove();$('#foe-save',box).onclick=()=>{item.note=$('#foe-note',box).value;item.folder=$('#foe-folder',box).value;item.tags=$$('#foe-tagchecks input:checked',box).map(x=>x.value);save();box.remove();};}
+function readItem(key){const x=state.items[key];if(!x)return;const box=document.createElement('div');box.className='foe-reader-overlay';box.innerHTML=`<article class="foe-reader"><header><button id="foe-back">← 返回</button><button id="foe-reader-close">✕</button></header><h2>${esc(x.character)}</h2><div class="foe-reader-meta">${esc(x.folder)} · ${new Date(x.savedAt).toLocaleString()}</div><div class="foe-reader-text">${esc(x.text).replace(/\n/g,'<br>')}</div>${x.note?`<aside>收藏备注：${esc(x.note)}</aside>`:''}<div class="foe-tags">${x.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</div><footer><button id="foe-prev">上一条</button><button id="foe-next">下一条</button></footer></article>`;document.body.append(box);const close=()=>box.remove();$('#foe-back',box).onclick=close;$('#foe-reader-close',box).onclick=close;const keys=Object.keys(state.items),i=keys.indexOf(key);$('#foe-prev',box).onclick=()=>{if(i>0){close();readItem(keys[i-1]);}};$('#foe-next',box).onclick=()=>{if(i<keys.length-1){close();readItem(keys[i+1]);}};}
+function applyTheme(){const root=$('#foe-modal');if(root)root.dataset.theme=state.settings.theme||'system';}
+function init(){try{initState();}catch(e){console.error('[收藏我们的一切]',e);return;}scan();observer=new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n);})));observer.observe($('#chat')||document.body,{childList:true,subtree:true});ensureLauncher();addSettingsEntry();applyTheme();console.info('[收藏我们的一切] v2.0.0 已加载');}
+window.FavoritesOurEverything={open:openLibrary,version:'2.0.0'};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

@@ -1,11 +1,12 @@
 {
   "display_name": "收藏我们的一切",
-  "loading_order": 99,
+  "loading_order": 90,
   "requires": [],
   "optional": [],
   "js": "index.js",
   "css": "style.css",
-  "author": "ChatGPT",
-  "version": "1.0.0",
-  "homePage": ""
+  "author": "收藏我们的一切",
+  "version": "2.0.0",
+  "homePage": "https://github.com/2062043482y-dot/Favorites-Our-Everything",
+  "hooks": { "activate": "init" }
 }
