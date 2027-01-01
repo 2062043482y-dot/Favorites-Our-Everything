@@ -167,3 +167,121 @@
 .foe-reader-text img{max-width:100%;height:auto;}
 .foe-reader-text pre{max-width:100%;overflow-x:auto;}
 .foe-reader-text table{max-width:100%;}
+
+
+/* v3.4.7: category home, safer data controls, fullscreen reader navigation */
+#foe-modal .foe-home-categories{display:flex;gap:8px;margin:2px 0 14px;padding:0;background:transparent;}
+#foe-modal .foe-home-categories button{flex:1;border:0!important;border-radius:10px!important;background:#f5f5f5!important;color:#777!important;padding:10px 8px!important;font-size:14px!important;}
+#foe-modal .foe-home-categories button.active{background:#292929!important;color:#fff!important;}
+#foe-modal .foe-category-list{display:flex;flex-direction:column;gap:8px;}
+#foe-modal .foe-category-card{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;padding:14px!important;border:1px solid #eee!important;border-radius:13px!important;background:#fff!important;color:#333!important;text-align:left!important;}
+#foe-modal .foe-category-card span{flex:1;min-width:0;}
+#foe-modal .foe-category-card b{font-size:12px;color:#999;font-weight:500;}
+#foe-modal .foe-category-card i{font-style:normal;color:#bbb;font-size:20px;}
+/* Branch cards stay pure white regardless of the selected theme. */
+#foe-modal .foe-branch-card,#foe-modal .foe-shell[data-theme="dark"] .foe-branch-card,#foe-modal .foe-shell[data-theme="pink"] .foe-branch-card{background:#fff!important;color:#333!important;border-color:#ededed!important;}
+#foe-modal .foe-branch-card .foe-branch-count{background:#f0f0f0!important;color:#888!important;}
+#foe-modal .foe-settings-page .foe-filter-setting{display:block;margin:8px 0 14px;}
+#foe-modal .foe-filter-setting span{display:block;margin-bottom:8px;}
+#foe-modal .foe-filter-setting small{display:block;color:#999;font-size:11px;margin-top:4px;}
+#foe-modal .foe-filter-setting textarea{width:100%;box-sizing:border-box;border:1px solid #e5e5e5;border-radius:10px;padding:10px;background:#fafafa;color:#333;}
+#foe-modal .foe-auto-filter{border-top:1px solid #eee;padding-top:12px;}
+#foe-modal .foe-auto-filter-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;}
+#foe-modal .foe-auto-filter-head button{font-size:12px;padding:7px 10px;}
+#foe-modal .foe-auto-filter-options{display:flex;flex-direction:column;gap:8px;}
+#foe-modal #foe-auto-filter-options label{display:flex;align-items:flex-start;gap:8px;font-size:12px;}
+#foe-modal #foe-auto-filter-options code{white-space:pre-wrap;overflow-wrap:anywhere;color:#8a6675;background:#faf5f7;padding:3px 6px;border-radius:5px;}
+#foe-modal .foe-danger-card{border-color:#f0dddd!important;}
+#foe-modal .foe-clear-all{width:100%;border:1px solid #e7caca!important;background:#fff8f8!important;color:#a34d4d!important;}
+.foe-clear-box{max-width:440px!important;}
+.foe-clear-box p{line-height:1.8;color:#666;}
+.foe-clear-box .foe-clear-check{display:flex;align-items:center;gap:8px;font-size:13px;}
+.foe-clear-box footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;}
+.foe-clear-box #foe-clear-confirm:disabled{opacity:.4;cursor:not-allowed;}
+/* Fullscreen reading surface. The invisible top controls remain tappable while scrolling. */
+.foe-reader-overlay{padding:0!important;background:rgba(18,18,18,.58)!important;}
+.foe-reader{position:relative!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:74px clamp(18px,5vw,72px) 32px!important;}
+.foe-reader>header{position:fixed!important;z-index:20!important;top:0!important;left:0!important;right:0!important;height:54px!important;padding:9px 14px!important;background:rgba(255,255,255,.96)!important;border-bottom:1px solid #eee!important;pointer-events:none!important;transition:opacity .18s ease!important;}
+.foe-reader>header button{pointer-events:auto!important;}
+.foe-reader.foe-reader-scrolled>header{opacity:0!important;}
+.foe-reader>header #foe-reader-back,.foe-reader>header #foe-reader-close{min-width:36px!important;height:36px!important;border:0!important;border-radius:50%!important;background:#f3f3f3!important;color:#555!important;}
+.foe-reader-footer{display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:9px!important;margin:36px 0 12px!important;}
+.foe-reader-footer #foe-jump-floor{background:#f6f1f3!important;border-color:#eadde2!important;color:#735a65!important;}
+.foe-jump-highlight{outline:3px solid #d5b7c3!important;outline-offset:4px!important;transition:outline .2s ease!important;}
+@media(max-width:600px){.foe-reader{padding:68px 16px 24px!important;}.foe-reader>header{padding:8px 12px!important;}}
+
+
+/* v3.4.8: restore v3.4.3-style inline selectors, polished name dialogs, reader margin */
+#foe-modal .foe-home-categories{display:none!important;}
+#foe-modal .foe-filter-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:2px 0 14px!important;}
+#foe-modal .foe-filter-row select{width:100%!important;min-width:0!important;height:39px!important;padding:0 10px!important;border:1px solid #e9e9e9!important;border-radius:11px!important;background:#fff!important;color:#555!important;font-size:13px!important;}
+#foe-modal .foe-overview>b{font-size:13px!important;font-weight:600!important;}
+.foe-name-box{max-width:390px!important;border-radius:18px!important;padding:18px!important;box-shadow:0 18px 60px #0002!important;}
+.foe-name-box>label{display:flex!important;flex-direction:column!important;gap:8px!important;margin:16px 0!important;color:#777!important;font-size:12px!important;}
+.foe-name-box input{width:100%!important;box-sizing:border-box!important;border:1px solid #e8e5e6!important;border-radius:11px!important;padding:11px 12px!important;background:#faf9f9!important;color:#333!important;outline:none!important;}
+.foe-name-box input:focus{border-color:#cbb8c0!important;box-shadow:0 0 0 3px #cbb8c022!important;}
+.foe-name-box footer{display:flex!important;justify-content:flex-end!important;gap:8px!important;margin-top:16px!important;}
+.foe-name-box footer button:last-child{background:#292929!important;color:#fff!important;border-color:#292929!important;}
+#foe-modal .foe-manage-add{display:block!important;width:100%!important;margin-top:12px!important;border:1px dashed #d8cbd0!important;background:#fbf8f9!important;color:#806b74!important;border-radius:12px!important;}
+#foe-modal .foe-settings-page .foe-range-control{margin-top:8px!important;}
+#foe-modal .foe-reader{padding-left:var(--foe-reader-margin,8px)!important;padding-right:var(--foe-reader-margin,8px)!important;}
+@media(max-width:600px){#foe-modal .foe-filter-row{gap:6px!important;}#foe-modal .foe-filter-row select{font-size:12px!important;padding:0 7px!important;}.foe-name-box{width:calc(100vw - 34px)!important;}}
+
+
+/* v3.4.9: screen-edge margin on all four sides; preserve the v3.4.3 reader look, only fullscreen it. */
+#foe-modal .foe-reader{
+  padding-top:calc(54px + var(--foe-reader-margin,8px))!important;
+  padding-right:var(--foe-reader-margin,8px)!important;
+  padding-bottom:var(--foe-reader-margin,8px)!important;
+  padding-left:var(--foe-reader-margin,8px)!important;
+}
+#foe-modal .foe-reader-meta{margin-top:0!important;margin-bottom:30px!important;}
+@media(max-width:600px){#foe-modal .foe-reader{padding-top:calc(54px + var(--foe-reader-margin,8px))!important;padding-right:var(--foe-reader-margin,8px)!important;padding-bottom:var(--foe-reader-margin,8px)!important;padding-left:var(--foe-reader-margin,8px)!important;}}
+
+/* Follow the active Tavern theme through its live SmartTheme CSS variables. */
+#foe-modal .foe-shell[data-theme="system"]{background:var(--SmartThemeBlurTintColor,var(--SmartThemeBodyColor,#f8f8f8))!important;color:var(--SmartThemeBodyColor,#252525)!important;}
+#foe-modal .foe-shell[data-theme="system"]>header.foe-top,
+#foe-modal .foe-shell[data-theme="system"] #foe-content{background:var(--SmartThemeBlurTintColor,var(--SmartThemeChatTintColor,#fff))!important;color:var(--SmartThemeBodyColor,#252525)!important;border-color:var(--SmartThemeBorderColor,rgba(128,128,128,.22))!important;}
+#foe-modal .foe-shell[data-theme="system"] .foe-char-card,
+#foe-modal .foe-shell[data-theme="system"] .foe-pref-card,
+#foe-modal .foe-shell[data-theme="system"] .foe-item-card,
+#foe-modal .foe-shell[data-theme="system"] .foe-edit-box{background:var(--SmartThemeChatTintColor,var(--SmartThemeBlurTintColor,#fff))!important;color:var(--SmartThemeBodyColor,#252525)!important;border-color:var(--SmartThemeBorderColor,rgba(128,128,128,.22))!important;}
+#foe-modal .foe-shell[data-theme="system"] .foe-char-head,
+#foe-modal .foe-shell[data-theme="system"] .foe-pref-link,
+#foe-modal .foe-shell[data-theme="system"] .foe-pref-control,
+#foe-modal .foe-shell[data-theme="system"] .foe-switch-row{background:transparent!important;color:var(--SmartThemeBodyColor,#252525)!important;border-color:var(--SmartThemeBorderColor,rgba(128,128,128,.22))!important;}
+#foe-modal .foe-shell[data-theme="system"] .foe-char-name,
+#foe-modal .foe-shell[data-theme="system"] .foe-pref-heading b,
+#foe-modal .foe-shell[data-theme="system"] .foe-pref-link b,
+#foe-modal .foe-shell[data-theme="system"] .foe-pref-control b,
+#foe-modal .foe-shell[data-theme="system"] .foe-switch-row b{color:var(--SmartThemeBodyColor,#252525)!important;}
+#foe-modal .foe-shell[data-theme="system"] .foe-pref-control select,
+#foe-modal .foe-shell[data-theme="system"] .foe-filter-setting textarea{background:var(--SmartThemeBlurTintColor,rgba(128,128,128,.08))!important;color:var(--SmartThemeBodyColor,#252525)!important;border-color:var(--SmartThemeBorderColor,rgba(128,128,128,.22))!important;}
+.foe-reader[data-theme="system"]{background:var(--SmartThemeBlurTintColor,var(--SmartThemeChatTintColor,#fff))!important;color:var(--SmartThemeBodyColor,#252525)!important;}
+.foe-reader[data-theme="system"]>header{background:var(--SmartThemeBlurTintColor,rgba(255,255,255,.96))!important;border-color:var(--SmartThemeBorderColor,rgba(128,128,128,.22))!important;}
+.foe-reader[data-theme="system"]>header button{background:var(--SmartThemeChatTintColor,rgba(128,128,128,.12))!important;color:var(--SmartThemeBodyColor,#555)!important;}
+
+.foe-reader[data-theme="system"]{background:var(--SmartThemeBlurTintColor,#fff)!important;color:var(--SmartThemeBodyColor,#292929)!important;}
+.foe-reader[data-theme="system"] .foe-reader-meta{color:var(--SmartThemeEmColor,#888)!important;}
+
+/* v3.4.11: optional reader fullscreen; preserve v3.4.3 reader styling otherwise */
+.foe-reader{transition:width .22s ease,height .22s ease,border-radius .22s ease;}
+.foe-reader-fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border-radius:0!important;margin:0!important;z-index:1000002!important;}
+.foe-reader-details{margin-top:28px;padding-top:14px;border-top:1px solid rgba(128,128,128,.22);}
+.foe-reader-folder{font-size:13px;opacity:.7;margin:8px 0;}
+
+
+/* v3.4.13: reader opens in the original v3.4.3 centered-card layout; fullscreen is opt-in. */
+.foe-reader-overlay{padding:10px!important;background:rgba(20,20,20,.58)!important;}
+.foe-reader-overlay>.foe-reader{position:relative!important;inset:auto!important;width:min(760px,100%)!important;max-width:760px!important;height:min(94dvh,950px)!important;max-height:94dvh!important;margin:0!important;border:1px solid #eee!important;border-radius:18px!important;box-shadow:0 18px 55px rgba(0,0,0,.18)!important;padding:18px 22px!important;overflow:auto!important;}
+.foe-reader-overlay>.foe-reader>header{position:sticky!important;top:-18px!important;left:auto!important;right:auto!important;height:auto!important;z-index:20!important;display:flex!important;justify-content:space-between!important;align-items:center!important;padding:9px 0!important;background:rgba(255,255,255,.96)!important;border-bottom:1px solid #eee!important;backdrop-filter:blur(12px)!important;pointer-events:auto!important;opacity:1!important;}
+.foe-reader-overlay>.foe-reader>header #foe-reader-fullscreen,.foe-reader-overlay>.foe-reader>header #foe-reader-close{min-width:36px!important;height:36px!important;border:0!important;border-radius:50%!important;background:#f3f3f3!important;color:#555!important;}
+.foe-reader-overlay>.foe-reader.foe-reader-scrolled>header{opacity:1!important;}
+.foe-reader-overlay>.foe-reader.foe-reader-fullscreen{position:fixed!important;inset:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:68px clamp(18px,5vw,72px) 32px!important;border:0!important;border-radius:0!important;box-shadow:none!important;z-index:1000002!important;}
+.foe-reader-overlay>.foe-reader.foe-reader-fullscreen>header{position:fixed!important;top:0!important;left:0!important;right:0!important;height:54px!important;padding:9px 14px!important;}
+@media(max-width:600px){.foe-reader-overlay{padding:10px!important;}.foe-reader-overlay>.foe-reader{width:100%!important;height:min(94dvh,950px)!important;padding:14px!important;border-radius:16px!important;}.foe-reader-overlay>.foe-reader.foe-reader-fullscreen{padding:68px 16px 24px!important;border-radius:0!important;}}
+
+/* v3.4.14: controls fade visually after scrolling, while their hit areas remain active */
+.foe-reader-overlay>.foe-reader.foe-reader-scrolled>header{opacity:0!important;pointer-events:none!important;transition:opacity .18s ease!important;background:transparent!important;border-color:transparent!important;}
+.foe-reader-overlay>.foe-reader.foe-reader-scrolled>header button{opacity:0!important;pointer-events:auto!important;}
+.foe-reader-overlay>.foe-reader.foe-reader-scrolled>header button:focus-visible{opacity:1!important;outline:2px solid currentColor!important;}
